@@ -154,13 +154,13 @@ namespace MESFileProcessor
         }
 
         public static async Task<MesApiResponse> StartProduct(string sn, string schedulingId,
-            string stationName, string line, string workStation, string operatorId,
+            string shoporder, string stationName, string line, string workStation, string operatorId,
             Action<string> logCallback)
         {
             string parameters = JsonConvert.SerializeObject(new
             {
                 LOGIN_ID = "-1", CLIENT_ID = "1", SFC = sn,
-                SCHEDULING_ID = schedulingId, STATION_NAME = stationName,
+                SCHEDULING_ID = schedulingId, SHOPORDER = shoporder, STATION_NAME = stationName,
                 LINE = line, BOARD_COUNT = "1", WORK_STATION = workStation,
                 LOG_OPERATOR = operatorId
             });

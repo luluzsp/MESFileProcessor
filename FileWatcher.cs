@@ -236,7 +236,7 @@ namespace MESFileProcessor
 
             logCallback(string.Format("【API调用】准备调用START接口，SN={0}", sn));
             MESService.MesApiResponse startResponse = await MESService.StartProduct(
-                sn, sfcInfo.SFC.SCHEDULING_ID, config.StationName,
+                sn, sfcInfo.SFC.SCHEDULING_ID, sfcInfo.SFC.SHOPORDER, config.StationName,
                 sfcInfo.SFC.LINE, config.WorkStation, config.OperatorId, logCallback);
 
             if (startResponse == null || !startResponse.Success)
