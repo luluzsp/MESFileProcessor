@@ -13,6 +13,7 @@ namespace MESFileProcessor
         private TextBox txtOutputPath;
         private Button btnSelectOutputPath;
         private Button btnConfig;
+        private Button btnVersionHistory;
         private Button btnStart;
         private RichTextBox rtbLog;
         private Label lblProgramInfo;
@@ -29,7 +30,7 @@ namespace MESFileProcessor
             InitializeComponent();
             UpdateConfigDisplay();
             
-            LogManager.WriteLog("程序启动", "成都汽车电子AOI上传软件V1.0启动");
+            LogManager.WriteLog("程序启动", "成都汽车电子AOI上传软件V1.1启动");
         }
         
         private void InitializeComponent()
@@ -40,6 +41,7 @@ namespace MESFileProcessor
             this.txtOutputPath = new System.Windows.Forms.TextBox();
             this.btnSelectOutputPath = new System.Windows.Forms.Button();
             this.btnConfig = new System.Windows.Forms.Button();
+            this.btnVersionHistory = new System.Windows.Forms.Button();
             this.btnStart = new System.Windows.Forms.Button();
             this.rtbLog = new System.Windows.Forms.RichTextBox();
             this.lblProgramInfo = new System.Windows.Forms.Label();
@@ -122,6 +124,20 @@ namespace MESFileProcessor
             this.btnConfig.Text = "程序配置";
             this.btnConfig.UseVisualStyleBackColor = false;
             this.btnConfig.Click += new System.EventHandler(this.btnConfig_Click);
+            //
+            // btnVersionHistory
+            //
+            this.btnVersionHistory.BackColor = System.Drawing.Color.FromArgb(70, 130, 180);
+            this.btnVersionHistory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnVersionHistory.Font = new System.Drawing.Font("微软雅黑", 10F, System.Drawing.FontStyle.Bold);
+            this.btnVersionHistory.ForeColor = System.Drawing.Color.White;
+            this.btnVersionHistory.Location = new System.Drawing.Point(490, 160);
+            this.btnVersionHistory.Name = "btnVersionHistory";
+            this.btnVersionHistory.Size = new System.Drawing.Size(110, 35);
+            this.btnVersionHistory.TabIndex = 12;
+            this.btnVersionHistory.Text = "历史版本";
+            this.btnVersionHistory.UseVisualStyleBackColor = false;
+            this.btnVersionHistory.Click += new System.EventHandler(this.btnVersionHistory_Click);
             // 
             // btnStart
             // 
@@ -159,7 +175,7 @@ namespace MESFileProcessor
             this.lblProgramInfo.Name = "lblProgramInfo";
             this.lblProgramInfo.Size = new System.Drawing.Size(850, 42);
             this.lblProgramInfo.TabIndex = 11;
-            this.lblProgramInfo.Text = "成都汽车电子AOI上传软件V1.0";
+            this.lblProgramInfo.Text = "成都汽车电子AOI上传软件V1.1";
             this.lblProgramInfo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblDataPath
@@ -203,6 +219,7 @@ namespace MESFileProcessor
             this.Controls.Add(this.txtOutputPath);
             this.Controls.Add(this.btnSelectOutputPath);
             this.Controls.Add(this.lblLogTitle);
+            this.Controls.Add(this.btnVersionHistory);
             this.Controls.Add(this.btnConfig);
             this.Controls.Add(this.btnStart);
             this.Controls.Add(this.rtbLog);
@@ -211,7 +228,7 @@ namespace MESFileProcessor
             this.MinimumSize = new System.Drawing.Size(900, 650);
             this.Name = "MainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "成都汽车电子AOI上传软件V1.0";
+            this.Text = "成都汽车电子AOI上传软件V1.1";
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -220,6 +237,39 @@ namespace MESFileProcessor
         private void UpdateConfigDisplay()
         {
             lblConfigInfo.Text = ConfigManager.GetConfigDisplayString(currentConfig);
+        }
+
+        private void btnVersionHistory_Click(object sender, EventArgs e)
+        {
+            using (var historyForm = new Form())
+            using (var historyText = new RichTextBox())
+            {
+                historyForm.Text = "软件历史版本信息";
+                historyForm.ClientSize = new Size(640, 390);
+                historyForm.MinimumSize = new Size(500, 300);
+                historyForm.StartPosition = FormStartPosition.CenterParent;
+                historyForm.Font = new Font("微软雅黑", 10F);
+                historyText.Dock = DockStyle.Fill;
+                historyText.ReadOnly = true;
+                historyText.BorderStyle = BorderStyle.None;
+                historyText.BackColor = Color.White;
+                historyText.Font = new Font("微软雅黑", 10F);
+                historyText.Text =
+                    "成都汽车电子AOI上传软件 历史版本\n\n" +
+                    "V1.1（2026-11-30）\n" +
+                    "• 新增组件规则校验：按配置的 XML 标签名、条码前缀和长度检查组件信息。\n" +
+                    "• 新增 AOI 程序文件选择，计算 MD5 后通过 AddSfcKey 上传。\n" +
+                    "• XML 测试结果为 PASS 时，Complete 接口增加 NC_PASS=1。\n" +
+                    "• 新增历史版本查看入口。\n\n" +
+                    "V1.0（2026-11-24）\n" +
+                    "• 对接 MES2 的 GetSfcInfo、Start、Complete、NcComplete 和 AddSfcKey 接口。\n" +
+                    "• 登录时输入工号，设置界面支持配置工位。\n" +
+                    "• 解析 AOI XML 和组件 _BC 标签，上传非空组件信息。\n" +
+                    "• 在界面日志中用红色显示 XML 解析及 MES 接口异常。\n" +
+                    "• Start 接口传入 GetSfcInfo 返回的工单号。";
+                historyForm.Controls.Add(historyText);
+                historyForm.ShowDialog(this);
+            }
         }
         
         private void AddLog(string message)
@@ -444,7 +494,7 @@ namespace MESFileProcessor
                 StopMonitoring();
             }
             
-            LogManager.WriteLog("程序关闭", "成都汽车电子AOI上传软件V1.0关闭");
+            LogManager.WriteLog("程序关闭", "成都汽车电子AOI上传软件V1.1关闭");
             base.OnFormClosing(e);
         }
         

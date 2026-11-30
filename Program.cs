@@ -43,7 +43,7 @@ namespace MESFileProcessor
             using (var input = new TextBox())
             using (var confirm = new Button())
             {
-                dialog.Text = "成都汽车电子AOI上传软件V1.0 - 工号登录";
+                dialog.Text = "成都汽车电子AOI上传软件V1.1 - 工号登录";
                 dialog.ClientSize = new Size(360, 145);
                 dialog.StartPosition = FormStartPosition.CenterScreen;
                 dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
