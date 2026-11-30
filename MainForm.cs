@@ -257,7 +257,7 @@ namespace MESFileProcessor
                 historyText.Text =
                     "成都汽车电子AOI上传软件 历史版本\n\n" +
                     "V1.1（2026-11-30）\n" +
-                    "• 新增组件规则校验：按配置的 XML 标签名、条码前缀和长度检查组件信息。\n" +
+                    "• 新增组件规则校验：可增删规则，按 XML 标签名、条码前缀和长度检查组件信息。\n" +
                     "• 新增 AOI 程序文件选择，计算 MD5 后通过 AddSfcKey 上传。\n" +
                     "• XML 测试结果为 PASS 时，Complete 接口增加 NC_PASS=1。\n" +
                     "• 新增历史版本查看入口。\n\n" +

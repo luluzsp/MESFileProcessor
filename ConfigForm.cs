@@ -51,10 +51,11 @@ namespace MESFileProcessor
 
             Controls.Add(new Label { Text = "组件规则校验（XML标签名 / 前缀 / 条码长度）", Location = new Point(20, 145), AutoSize = true });
             rules.Location = new Point(20, 172);
-            rules.Size = new Size(575, 145);
-            rules.AllowUserToAddRows = true;
-            rules.AllowUserToDeleteRows = true;
+            rules.Size = new Size(480, 145);
+            rules.AllowUserToAddRows = false;
+            rules.AllowUserToDeleteRows = false;
             rules.RowHeadersVisible = false;
+            rules.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             rules.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             rules.Columns.Add("name", "XML标签名");
             rules.Columns.Add("prefix", "条码前缀");
@@ -62,6 +63,25 @@ namespace MESFileProcessor
             foreach (ComponentRule item in CurrentConfig.ComponentRules)
                 rules.Rows.Add(item.Name, item.Prefix, item.Length);
             Controls.Add(rules);
+            var addRule = new Button { Text = "新增", Location = new Point(510, 172), Size = new Size(85, 30) };
+            addRule.Click += (sender, args) =>
+            {
+                rules.EndEdit();
+                int rowIndex = rules.Rows.Add();
+                rules.CurrentCell = rules.Rows[rowIndex].Cells[0];
+                rules.BeginEdit(true);
+            };
+            Controls.Add(addRule);
+            var deleteRule = new Button { Text = "删除", Location = new Point(510, 212), Size = new Size(85, 30) };
+            deleteRule.Click += (sender, args) =>
+            {
+                var selectedRows = rules.SelectedRows.Cast<DataGridViewRow>().ToList();
+                if (selectedRows.Count == 0 && rules.CurrentRow != null)
+                    selectedRows.Add(rules.CurrentRow);
+                foreach (DataGridViewRow row in selectedRows)
+                    rules.Rows.Remove(row);
+            };
+            Controls.Add(deleteRule);
             Controls.Add(new Label { Text = "示例：PCB1_BC | 2115 | 23；前缀区分大小写，长度按字符计算", Location = new Point(20, 321), Size = new Size(575, 25), ForeColor = Color.DimGray });
 
             Controls.Add(new Label { Text = "AOI程序文件:", Location = new Point(20, 360), Size = new Size(105, 25) });
