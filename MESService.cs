@@ -86,7 +86,7 @@ namespace MESFileProcessor
         private class AddSfcKeyResponse { public string RESULT { get; set; } }
 
         public static async Task<MesApiResponse> Complete(string sn, string schedulingId,
-            string stationName, string workStation, string operatorId, string ncContext,
+            string stationName, string workStation, string operatorId, string ncContext, bool reviewPass,
             Action<string> logCallback)
         {
             bool isNg = ncContext != null;
@@ -102,10 +102,12 @@ namespace MESFileProcessor
                 {
                     LOGIN_ID = "-1", CLIENT_ID = "1", SFC = sn, SCHEDULING_ID = schedulingId,
                     STATION_NAME = stationName, TEST_TIME = "0", BOARD_COUNT = "1",
+                    NC_PASS = reviewPass ? "1" : null,
                     WORK_STATION = workStation, LOG_OPERATOR = operatorId
                 };
             string method = isNg ? "NcComplete" : "Complete";
-            string response = await ExecuteMes2Get(method, JsonConvert.SerializeObject(parameters), logCallback);
+            string response = await ExecuteMes2Get(method, JsonConvert.SerializeObject(parameters,
+                new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore }), logCallback);
             return ParseMes2Result(method, response, logCallback);
         }
 

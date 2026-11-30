@@ -377,9 +377,15 @@ namespace MESFileProcessor
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(currentConfig.ComponentNames))
+                if (currentConfig.ComponentRules == null || currentConfig.ComponentRules.Count == 0)
                 {
-                    MessageBox.Show("请先配置组件信息名称", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("请先配置组件规则校验", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(currentConfig.ProgramFilePath) || !System.IO.File.Exists(currentConfig.ProgramFilePath))
+                {
+                    MessageBox.Show("请先选择有效的AOI程序文件", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 

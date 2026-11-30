@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Xml;
 
@@ -16,6 +17,11 @@ namespace MESFileProcessor
         private readonly Config config;
         private readonly Action<string> logCallback;
         private readonly ConcurrentDictionary<string, byte> processingFiles = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+        private readonly object hashLock = new object();
+        private string cachedPath;
+        private long cachedLength;
+        private DateTime cachedWriteTime;
+        private string cachedMd5;
 
         public FileWatcher(string watchPath, string outputPath, Config config, Action<string> logCallback)
         {
@@ -201,21 +207,37 @@ namespace MESFileProcessor
                 return;
             }
 
-            foreach (string requiredName in (config.ComponentNames ?? string.Empty)
-                .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(name => name.Trim()).Where(name => name.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
+            foreach (ComponentRule rule in config.ComponentRules ?? new List<ComponentRule>())
             {
                 string componentValue;
-                if (!requiredName.EndsWith("_BC", StringComparison.OrdinalIgnoreCase) ||
-                    !components.TryGetValue(requiredName, out componentValue) ||
+                if (rule == null || string.IsNullOrWhiteSpace(rule.Name) ||
+                    !components.TryGetValue(rule.Name, out componentValue) ||
                     string.IsNullOrWhiteSpace(componentValue))
                 {
-                    string reason = string.Format("{0}文件中没有{1}组件信息", fileName, requiredName);
+                    string reason = string.Format("{0}文件中没有{1}组件信息", fileName, rule == null ? "<空>" : rule.Name);
                     logCallback(reason);
                     LogManager.WriteLog("组件信息缺少", reason);
                     MoveToErrorFolder(filePath, reason);
                     return;
                 }
+                if (!componentValue.StartsWith(rule.Prefix ?? string.Empty, StringComparison.Ordinal) ||
+                    componentValue.Length != rule.Length)
+                {
+                    string reason = string.Format("{0}文件中{1}组件条码规则校验失败: 前缀应为{2}, 长度应为{3}, 实际长度={4}",
+                        fileName, rule.Name, rule.Prefix, rule.Length, componentValue.Length);
+                    logCallback(reason);
+                    LogManager.WriteLog("组件规则校验失败", reason);
+                    MoveToErrorFolder(filePath, reason);
+                    return;
+                }
+            }
+
+            string programMd5;
+            try { programMd5 = GetProgramMd5(); }
+            catch (Exception ex)
+            {
+                FailXml(filePath, "AOI程序文件MD5计算失败: " + ex.Message, ex);
+                return;
             }
 
             string parsedMessage = string.Format("解析XML成功: 文件={0}, SN={1}, PanleResult={2}", fileName, sn, panelResult);
@@ -250,7 +272,8 @@ namespace MESFileProcessor
             string finalApiName = isPassResult ? "Complete" : "NcComplete";
             MESService.MesApiResponse stationResponse = await MESService.Complete(
                 sn, sfcInfo.SFC.SCHEDULING_ID, config.StationName,
-                config.WorkStation, config.OperatorId, isPassResult ? null : ncContext, logCallback);
+                config.WorkStation, config.OperatorId, isPassResult ? null : ncContext,
+                panelResult == "PASS", logCallback);
 
             if (stationResponse == null || !stationResponse.Success)
             {
@@ -289,7 +312,39 @@ namespace MESFileProcessor
                     }
                 }
             }
+            if (!await MESService.AddSfcKey(sn, config.StationName, sfcInfo.SFC.SHOPORDER,
+                "MD5", programMd5, logCallback))
+            {
+                string message = string.Format("AddSfcKey失败: 文件={0}, SN={1}, DATA_NAME=MD5", fileName, sn);
+                logCallback(message);
+                LogManager.WriteLog("程序MD5上传失败", message);
+            }
             MoveToPassFolder(filePath, successReason);
+        }
+
+        private string GetProgramMd5()
+        {
+            lock (hashLock)
+            {
+                var info = new FileInfo(config.ProgramFilePath);
+                info.Refresh();
+                if (!info.Exists) throw new FileNotFoundException("AOI程序文件不存在", config.ProgramFilePath);
+                if (cachedMd5 != null && string.Equals(cachedPath, info.FullName, StringComparison.OrdinalIgnoreCase) &&
+                    cachedLength == info.Length && cachedWriteTime == info.LastWriteTimeUtc)
+                    return cachedMd5;
+
+                using (var stream = info.OpenRead())
+                using (var md5 = MD5.Create())
+                {
+                    string value = BitConverter.ToString(md5.ComputeHash(stream)).Replace("-", string.Empty);
+                    info.Refresh();
+                    cachedPath = info.FullName;
+                    cachedLength = info.Length;
+                    cachedWriteTime = info.LastWriteTimeUtc;
+                    cachedMd5 = value;
+                    return value;
+                }
+            }
         }
 
         private static void ReadXmlFields(string filePath, out string sn, out string panelResult,
