@@ -302,7 +302,7 @@ namespace MESFileProcessor
                     foreach (var component in components.Where(item => !string.IsNullOrWhiteSpace(item.Value)))
                     {
                         bool uploaded = await MESService.AddSfcKey(sn, config.StationName, shoporder,
-                            component.Key, component.Value, logCallback);
+                            component.Key, component.Value, logCallback, isProgramMd5: false);
                         if (!uploaded)
                         {
                             string message = string.Format("AddSfcKey失败: 文件={0}, SN={1}, DATA_NAME={2}", fileName, sn, component.Key);
@@ -313,7 +313,7 @@ namespace MESFileProcessor
                 }
             }
             if (!await MESService.AddSfcKey(sn, config.StationName, sfcInfo.SFC.SHOPORDER,
-                "MD5", programMd5, logCallback))
+                "MD5", programMd5, logCallback, isProgramMd5: true))
             {
                 string message = string.Format("AddSfcKey失败: 文件={0}, SN={1}, DATA_NAME=MD5", fileName, sn);
                 logCallback(message);

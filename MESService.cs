@@ -60,14 +60,22 @@ namespace MESFileProcessor
         }
 
         public static async Task<bool> AddSfcKey(string sn, string stationName, string shoporder,
-            string dataName, string dataValue, Action<string> logCallback)
+            string dataName, string dataValue, Action<string> logCallback, bool isProgramMd5)
         {
-            string parameters = JsonConvert.SerializeObject(new
-            {
-                LOGIN_ID = "-1", CLIENT_ID = "1", SFC = sn, STATION_NAME = stationName,
-                SHOPORDER = shoporder, DATA_NAME = dataName, DATA_VALUE = dataValue,
-                IS_FINISH = "1", QTY = "0", IS_UPDATE = true
-            });
+            object request = isProgramMd5
+                ? (object)new
+                {
+                    LOGIN_ID = "-1", CLIENT_ID = "1", SFC = sn, STATION_NAME = stationName,
+                    SHOPORDER = shoporder, DATA_NAME = dataName, DATA_VALUE = dataValue,
+                    IS_UPDATE = false
+                }
+                : new
+                {
+                    LOGIN_ID = "-1", CLIENT_ID = "1", SFC = sn, STATION_NAME = stationName,
+                    SHOPORDER = shoporder, DATA_NAME = dataName, DATA_VALUE = dataValue,
+                    IS_FINISH = "1", QTY = "0", IS_UPDATE = true
+                };
+            string parameters = JsonConvert.SerializeObject(request);
             string response = await ExecuteMes2Get("AddSfcKey", parameters, logCallback);
             if (response == null) return false;
             try
